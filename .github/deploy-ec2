@@ -1,0 +1,29 @@
+#!/bin/bash
+# Installed by the administrator as /usr/local/bin/deploy-portfolio, never run from checkout.
+set -euo pipefail
+cd /srv/portfolio
+exec 9>.lock
+flock -w 60 9
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^[0-9a-f]{40}$ ]] || exit 2
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+git clone -q --depth 1 --branch main https://github.com/Aleexender/portfolio.git "$work/repo"
+cd "$work/repo"
+if [[ $(git rev-parse HEAD) != "$SSH_ORIGINAL_COMMAND" ]]; then
+    echo 'Refusing to deploy a commit other than current main' >&2
+    exit 1
+fi
+for file in index.html styles.css assets/favicon.svg assets/portrait.jpg; do
+    test -s "$file"
+done
+if [[ -n $(find index.html styles.css assets ! -type f ! -type d -print -quit) ]]; then
+    echo 'Only regular site files and directories may be published' >&2
+    exit 1
+fi
+cd /srv/portfolio
+slot=blue
+if [[ $(readlink current || true) == blue ]]; then slot=green; fi
+mkdir -p "$slot"
+rsync -r --delete --chmod=D755,F644 "$work/repo/"{index.html,styles.css,assets} "$slot/"
+ln -sfn "$slot" .next
+mv -Tf .next current

@@ -16,6 +16,10 @@ Open http://127.0.0.1:8769/. Check desktop and mobile layouts, navigation anchor
 
 GitHub Pages serves the repository root from `main`. Push the reviewed site changes to `main`; confirm the Pages deployment and the public URL afterward. `.nojekyll` preserves direct static-file serving.
 
+The same push also deploys `index.html`, `styles.css`, and `assets/` to [EC2](https://alex-portfolio.duckdns.org/). Check **Actions → Deploy portfolio to EC2** for the HTTPS file comparison. To retry, run the workflow on `main`; to roll back, revert the change and push again.
+
+The EC2 deploy key is restricted to `/usr/local/bin/deploy-portfolio`. Changes to `.github/deploy-ec2` require a separate administrator install. Keep the Duck DNS address pointed at the instance and SSH reachable from the runner. If the server is replaced, verify its new host key before updating `PORTFOLIO_KNOWN_HOSTS`.
+
 ## Content and privacy
 
 - `index.html`: profile, experience, high-level professional case studies, public learning projects, and contact links.
