@@ -1,5 +1,5 @@
 export default {
-  name: 'Jung Hun Kim', other: '김정훈', city: 'Seoul, South Korea',
+  name: 'Jung Hun Kim', other: 'Alex Kim', city: 'Seoul, South Korea',
   intro: 'I’ve spent about ten months building Java and Kotlin services with Spring Boot. At Kotech, I made researcher lookups about 3× faster and moved AI work off the request path so users could keep working. I’ve also contributed fixes to JUnit and refactored code in Project Reactor.',
   skills: 'Technical Skills', groups: ['Programming Languages', 'Frameworks', 'Databases & Messaging', 'Cloud & Infrastructure', 'Testing & Delivery'],
   nav: { experience: 'Experience', projects: 'Projects', source: 'Open Source', about: 'About' },
