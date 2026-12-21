@@ -1,33 +1,25 @@
 # Jung Hun Kim — Portfolio
 
-Public site: https://aleexender.github.io/portfolio/
+[English](https://aleexender.github.io/portfolio/en/) · [한국어](https://aleexender.github.io/portfolio/ko/)
 
-A responsive, English-language portfolio for backend and product engineering roles. Built with semantic HTML and CSS, without runtime dependencies, scripts, trackers, remote fonts, or a build step.
+The root opens English unless the visitor selected Korean. Shared URLs always open the requested language. Language and dark mode preferences stay in the browser.
 
-## Preview
+## Local preview
+
+Use Node 24 LTS and npm. The production build includes both downloadable resumes, printed from the public pages with Chromium.
 
 ```sh
-python3 -m http.server 8769 --bind 127.0.0.1
+npm ci
+npx playwright install chromium --only-shell
+npm run check
+npm run build
+npm run preview
 ```
 
-Open http://127.0.0.1:8769/. Check desktop and mobile layouts, navigation anchors, expandable case studies, project links, and keyboard focus before publishing.
+Open `/portfolio/` at the preview address. `npm run dev` serves the HTML during editing, without the build-generated PDFs.
 
 ## Publish
 
-GitHub Pages serves the repository root from `main`. Push the reviewed site changes to `main`; confirm the Pages deployment and the public URL afterward. `.nojekyll` preserves direct static-file serving.
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** before pushing to `main`. The Pages workflow publishes only `dist/`, not the repository root. Check both languages, direct case study URLs and the PDFs after deployment.
 
-## Content and privacy
-
-- `index.html`: profile, experience, high-level professional case studies, public learning projects, and contact links.
-- `styles.css`: responsive and print styling, with reduced-motion support.
-- `assets/portrait.jpg`: optimized supplied portrait with image metadata removed.
-- `assets/favicon.svg`: local favicon.
-- Only professional summaries are published; no employer source, private repository contents, phone number, credentials, or resume PDFs are included.
-- The contact email, professional profile links, and portrait are intentionally public. GitHub receives normal hosting requests; the site adds no analytics or contact-form collection.
-- Legacy Notion-export assets are retained untouched to avoid deleting unrelated historical material. The new page does not load their embeds or external widgets.
-
-Update claims from verified career materials rather than adding estimated performance metrics. The professional case studies are summaries, not source-code samples. Personal learning projects are labeled separately from employment.
-
-## Hosting limits
-
-The page supplies a restrictive meta CSP and a referrer policy. GitHub Pages controls HTTP headers; repository files cannot set custom HSTS, frame-ancestors, or X-Frame-Options headers. The site has no forms, scripts, or server-side data handling.
+Keep both language versions in `src/data/` aligned. Use matching slugs and case IDs for translations. Add verified dates, roles, technologies and links to the shared catalog. The public pages and PDFs must exclude phone numbers, private source documents, customer data and internal code. Older learning materials are not part of the published site.

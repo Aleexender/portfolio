@@ -1,0 +1,20 @@
+---
+import {copy,type Entry,type Lang} from '../data'
+import Icon from './Icon.astro'
+interface Props { entry: Entry; lang: Lang }
+const {entry,lang} = Astro.props
+---
+<article class="row job" id={entry.slug}>
+  <div class="period">{entry.period}</div>
+  <div>
+    <h3><a href={entry.url}>{entry.name} <Icon name="arrow"/></a></h3>
+    <p class="role">{entry.role}</p>
+    <p class="summary">{entry.summary}</p>
+    <ul class="bullets">{entry.highlights.map(point => <li>{point}</li>)}</ul>
+    <p class="stack">{entry.stack}</p>
+    <div class="flex gap-6 actions">
+      <a class="primary" href={entry.url}>{copy[lang].more} <Icon name="arrow"/></a>
+      {entry.repo && <a href={'https://github.com/'+entry.repo}>GitHub <Icon name="external"/></a>}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,59 @@
+---
+import '../style.css'
+import {base, home, languages, copy, pdf, type Lang, type Entry} from '../data'
+import Icon from './Icon.astro'
+interface Props { lang: Lang; entry?: Entry }
+const {lang,entry} = Astro.props
+const t = copy[lang]
+const route = (code: Lang) => home(code) + (entry?.path ?? '')
+const absolute = (code: Lang) => new URL(route(code), Astro.site)
+const title = [entry?.name, t.name, lang === 'en' ? 'Backend Engineer' : '백엔드 개발자'].filter(Boolean).join(' · ')
+const description = entry?.summary ?? t.intro
+const schema = { '@context':'https://schema.org', '@type':'Person', name:t.name, alternateName:t.other, jobTitle:'Backend Engineer', url: new URL(home(lang), Astro.site) }
+---
+<!doctype html>
+<html lang={lang} id="top">
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={absolute(lang)} />
+    {languages.map(code => <link rel="alternate" hreflang={code} href={absolute(code)} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute('en')} />
+    <meta property="og:type" content={entry ? 'article' : 'profile'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(lang)} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'ko_KR'} />
+    <meta property="og:image" content={new URL(base + '/assets/portrait.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={base + '/assets/favicon.svg'} />
+    {!entry && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    <script is:inline src={base + '/preferences.js'}></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header>
+      <div class="shell flex items-center justify-between">
+        <a class="brand inline-flex items-center gap-2.5" href={home(lang)}><img width="29" height="29" src={base + '/assets/favicon.svg'} alt="" />Jung Hun Kim</a>
+        <div class="tools flex items-center">
+          <a class="resume" href={pdf(lang)} download>{t.resume} <Icon name="download"/></a>
+          <div class="locale flex items-center">
+            {languages.map(code => <a data-language href={route(code)} hreflang={code} lang={code} aria-current={code === lang ? 'page' : undefined}>{code.toUpperCase()}</a>)}
+          </div>
+          <button id="theme" aria-label={t.theme} aria-pressed="false"><Icon name="moon"/><Icon name="sun"/></button>
+          <button id="menu" aria-label={t.menu} aria-expanded="false" aria-controls="sections"><Icon name="menu"/><Icon name="close"/></button>
+        </div>
+        <nav id="sections" aria-label={t.menu}>
+          {Object.entries(t.nav).map(([id,label]) => <a href={home(lang)+'#'+id} aria-current={entry?.section === id ? 'location' : undefined}>{label}</a>)}
+          <a class="compact" href={pdf(lang)} download>{t.resume} <Icon name="download"/></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="shell"><slot /></main>
+    <footer class="shell flex justify-between items-center"><span>Jung Hun Kim · Backend Engineer</span><a href="#top">{t.top} ↑</a></footer>
+  </body>
+</html>

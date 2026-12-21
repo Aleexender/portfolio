@@ -1,0 +1,22 @@
+---
+import type { Story } from '../data/types'
+import Icon from './Icon.astro'
+interface Props { item: Story['cases'][number] }
+const {item} = Astro.props
+const seq = item.sequence
+---
+<figure aria-label={item.title} class="diagram">
+  {item.diagram.map(({label,nodes}) => <div class="flow">
+    <b>{label}</b>
+    <ol>{nodes.map((node,i) => <li>{i > 0 && <Icon name="arrow"/>}<span>{node}</span></li>)}</ol>
+  </div>)}
+  {seq && <div class="sequence">
+    <div class="actors">{seq.actors.map(actor => <b>{actor}</b>)}</div>
+    <ol>
+      <li>{seq.request} →</li>
+      <li>{seq.submit} →</li>
+      <li>← {seq.response}</li>
+      <li>{seq.background}</li>
+    </ol>
+  </div>}
+</figure>

@@ -1,0 +1,15 @@
+---
+import { base, home } from '../data'
+---
+<!doctype html>
+<html lang="en" data-entry>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jung Hun Kim · Backend Engineer</title>
+    <link rel="canonical" href={new URL(home('en'), Astro.site)} />
+    <script is:inline src={base + '/preferences.js'}></script>
+    <noscript><meta http-equiv="refresh" content={'0;url='+home('en')} /></noscript>
+  </head>
+  <body><a href={home('en')}>Jung Hun Kim</a> · <a lang="ko" href={home('ko')}>김정훈</a></body>
+</html>

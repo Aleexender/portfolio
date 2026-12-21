@@ -1,0 +1,13 @@
+---
+import { copy, email, github, linkedIn, pdf, type Lang } from '../data'
+import Icon from './Icon.astro'
+interface Props { lang: Lang; full?:boolean }
+const {lang,full} = Astro.props
+const t = copy[lang]
+---
+<div class="links flex flex-wrap items-center">
+  <a href={'mailto:'+email}><Icon name="mail"/><span class:list={{short:!full}}>{full ? email : t.email}</span>{!full && <span class="print-only">{email}</span>}</a>
+  <a href={github}>GitHub <Icon name="external"/></a>
+  <a href={linkedIn}>LinkedIn <Icon name="external"/></a>
+  <a class="primary" href={pdf(lang)} download><Icon name="download"/>{t.download}</a>
+</div>

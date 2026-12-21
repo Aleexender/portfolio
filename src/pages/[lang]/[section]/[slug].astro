@@ -1,0 +1,55 @@
+---
+import Layout from '../../../components/Layout.astro'
+import Flow from '../../../components/Flow.astro'
+import Icon from '../../../components/Icon.astro'
+import {copy, languages, home, entries, type Entry, type Lang} from '../../../data'
+export function getStaticPaths() {
+  return languages.flatMap(lang => {
+    const items = entries(lang)
+    return items.map((entry,i) => ({
+      params:{lang,section:entry.section,slug:entry.slug},
+      props:{lang,entry,next:items[(i+1)%items.length]},
+    }))
+  })
+}
+interface Props { lang:Lang; entry:Entry; next:Entry }
+const {lang,entry,next} = Astro.props
+const t = copy[lang]
+const nav = ['overview','architecture','contributions','challenges'] as const
+const fields = ['problem','investigation','decision','action','result','lesson'] as const
+const number = (i:number) => String(i+1).padStart(2,'0')
+---
+<Layout {lang} {entry}>
+  <div class="mast">
+    <a class="back" href={home(lang)+'#'+entry.slug}>← {t.nav[entry.section]}</a>
+    <h1>{entry.name}</h1>
+    <div class="byline flex flex-wrap items-center"><strong>{entry.role}</strong><span>{entry.period}</span></div>
+    <p class="stack">{entry.stack}</p>
+    {entry.repo && <a class="primary" href={'https://github.com/'+entry.repo}>GitHub <Icon name="external"/></a>}
+  </div>
+  <div class="reading">
+    <aside>
+      <nav aria-label={t.contents}>
+        <strong>{t.contents}</strong>
+        {nav.map(id => <a href={'#'+id}>{t[id]}</a>)}
+        {entry.cases.map((item,i) => <a href={'#'+item.id}><span>{number(i)}</span>{item.title}</a>)}
+      </nav>
+    </aside>
+    <article>
+      <section id="overview"><h2>{t.overview}</h2><p>{entry.overview}</p></section>
+      <section id="architecture"><h2>{t.architecture}</h2><Flow item={entry.cases[0]}/></section>
+      <section id="contributions"><h2>{t.contributions}</h2><ul class="bullets">{entry.contributions.map(line => <li>{line}</li>)}</ul></section>
+      <section id="challenges">
+        <h2>{t.challenges}</h2>
+        {entry.cases.map((item,i) => <section class="challenge" id={item.id}>
+          <h3><a href={'#'+item.id}><span>{number(i)}</span>{item.title}</a></h3>
+          {fields.map(field => item[field] && <div class:list={[field]}>
+            <h4>{t[field]}</h4><p>{item[field]}</p>
+            {field === 'action' && i > 0 && <Flow {item}/>}
+          </div>)}
+        </section>)}
+      </section>
+      <a class="primary next" href={next.url}>{t.next} · {next.name} <Icon name="arrow"/></a>
+    </article>
+  </div>
+</Layout>

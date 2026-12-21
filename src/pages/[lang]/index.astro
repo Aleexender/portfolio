@@ -1,0 +1,55 @@
+---
+import Layout from '../../components/Layout.astro'
+import Icon from '../../components/Icon.astro'
+import Links from '../../components/Links.astro'
+import Experience from '../../components/Experience.astro'
+import {base, languages, copy, skills, activities, entries, repos, period, university, journal, type Lang} from '../../data'
+export function getStaticPaths() { return languages.map(lang => ({params:{lang}, props:{lang}})) }
+interface Props { lang: Lang }
+const {lang} = Astro.props
+const t = copy[lang]
+const stories = entries(lang)
+const sections = ['experience','projects'] as const
+---
+<Layout lang={lang}>
+  <div class="profile">
+    <div class="identity">
+      <h1>{t.name}<span>{t.other}</span></h1>
+      <div class="byline flex flex-wrap items-center"><strong>Backend Engineer</strong><span><Icon name="pin"/>{t.city}</span></div>
+    </div>
+    <img class="portrait" src={base + '/assets/portrait.jpg'} alt={t.name} width="354" height="472" fetchpriority="high" />
+    <p>{t.intro}</p>
+    <Links lang={lang}/>
+  </div>
+  <section id="skills">
+    <h2>{t.skills}</h2>
+    <dl>{skills.map((list,i) => <div class="row"><dt>{t.groups[i]}</dt><dd>{list}</dd></div>)}</dl>
+  </section>
+  {sections.map(section => <section id={section}>
+    <h2>{t[section]}</h2>
+    {stories.filter(s => s.section === section).map(entry => <Experience {entry} {lang}/>)}
+  </section>)}
+  <section id="source">
+    <h2>{t.source}</h2>
+    {repos.map(({name,repo,pulls}) => <div class="row repository">
+      <h3>{name}<small>{repo}</small></h3>
+      <div>{pulls.map(pr => <article class="pull">
+        <h4><a href={'https://github.com/'+repo+'/pull/'+pr.id}><span class="primary">#{pr.id}</span> {pr.title} <Icon name="external"/></a></h4>
+        <div class="meta flex flex-wrap items-center gap-3"><strong>Merged</strong><time datetime={pr.date}>{pr.date}</time>
+          {pr.related && <a href={'https://github.com/'+repo+'/'+pr.related}>{pr.related.startsWith('issues') ? t.issue : t.related} #{pr.related.split('/')[1]}</a>}
+        </div>
+        <p>{t.reviews[pr.index]}</p>
+      </article>)}</div>
+    </div>)}
+  </section>
+  <section id="about">
+    <h2>{t.education}</h2>
+    <div class="row"><span class="period">{period(lang,['2019-09','2023-07'])}</span><div><h3>{university}</h3>{t.degree}</div></div>
+  </section>
+  <section id="activities">
+    <h2>{t.activities}</h2>
+    {t.entries.map(([name,description],i) => <div class="row"><span class="period">{period(lang,activities[i])}</span><div><h3>{i === 2 ? <a href={journal}>{name} <Icon name="external"/></a> : name}</h3>{description}</div></div>)}
+  </section>
+  <section id="qualifications"><h2>{t.qualifications}</h2><div class="row"><strong>{t.certificate}</strong><span>{t.languages}</span></div></section>
+  <section id="contact"><h2>{t.contact}</h2><Links {lang} full/></section>
+</Layout>
