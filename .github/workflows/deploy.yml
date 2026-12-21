@@ -1,0 +1,51 @@
+name: Deploy portfolio to EC2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HOST: alex-portfolio.duckdns.org
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check public files
+        run: |
+          for file in index.html styles.css assets/favicon.svg assets/portrait.jpg; do
+            test -s "$file"
+          done
+          test -z "$(find index.html styles.css assets ! -type f ! -type d -print -quit)"
+          find index.html styles.css assets -type f -print0 > "$RUNNER_TEMP/site-files"
+      - name: Publish the checked main commit
+        env:
+          DEPLOY_KEY: ${{ secrets.PORTFOLIO_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.PORTFOLIO_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/deploy_key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$key" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" "portfolio-deploy@$HOST" "$GITHUB_SHA"
+      - name: Verify published files over HTTPS
+        run: |
+          while IFS= read -r -d '' file; do
+            path=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$file")
+            curl --fail --silent --show-error --max-time 20 \
+              --output "$RUNNER_TEMP/live" "https://$HOST/$path"
+            cmp "$file" "$RUNNER_TEMP/live"
+          done < "$RUNNER_TEMP/site-files"
