@@ -37,15 +37,26 @@ const number = (i:number) => String(i+1).padStart(2,'0')
     </aside>
     <article>
       <section id="overview"><h2>{t.overview}</h2><p>{entry.overview}</p></section>
-      <section id="architecture"><h2>{t.architecture}</h2><Flow item={entry.cases[0]}/></section>
+      <section id="architecture">
+        <h2>{t.architecture}</h2>
+        <figure class="diagram architecture" aria-label={t.architecture}>
+          <figcaption>{entry.architecture.service}</figcaption>
+          <svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M300 0V39M100 39V18H500V39" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="paths" data-project={entry.slug}>
+            {entry.architecture.paths.map(path => <ol>{path.map(node => <li>{node}</li>)}</ol>)}
+          </div>
+        </figure>
+      </section>
       <section id="contributions"><h2>{t.contributions}</h2><ul class="bullets">{entry.contributions.map(line => <li>{line}</li>)}</ul></section>
       <section id="challenges">
         <h2>{t.challenges}</h2>
         {entry.cases.map((item,i) => <section class="challenge" id={item.id}>
           <h3><a href={'#'+item.id}><span>{number(i)}</span>{item.title}</a></h3>
+          <Flow {item}/>
           {fields.map(field => item[field] && <div class:list={[field]}>
             <h4>{t[field]}</h4><p>{item[field]}</p>
-            {field === 'action' && i > 0 && <Flow {item}/>}
           </div>)}
         </section>)}
       </section>

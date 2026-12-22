@@ -1,15 +1,31 @@
 ---
 import type { Story } from '../data/types'
-import Icon from './Icon.astro'
 interface Props { item: Story['cases'][number] }
 const {item} = Astro.props
 const seq = item.sequence
+const {timeline, timings} = item
 ---
 <figure aria-label={item.title} class="diagram">
-  {item.diagram.map(({label,nodes}) => <div class="flow">
+  {timeline && <div class="timeline">
+    <span>{timeline.initial}</span><span>{timeline.discount}</span>
+    <b>{timeline.threshold}</b><em>{timeline.end}</em>
+  </div>}
+  {item.diagram.map(({label,nodes,tone}) => <div class:list={['flow', tone]}>
     <b>{label}</b>
-    <ol>{nodes.map((node,i) => <li>{i > 0 && <Icon name="arrow"/>}<span>{node}</span></li>)}</ol>
+    <ol>{nodes.map(node => <li>{node}</li>)}</ol>
   </div>)}
+  {timings && <div class="timings">
+    {timings.map(({label,before,after}) => <div>
+      <strong>{label}</strong>
+      {[before,after].map((value,i) => <div class:list={['bar',item.diagram[i].tone]}>
+        <span>{item.diagram[i].label}</span>
+        <svg aria-hidden="true" width="100%" height="12">
+          <rect width={`${value / before * 100}%`} height="10" y="1"/>
+        </svg>
+        <b>{value} ms</b>
+      </div>)}
+    </div>)}
+  </div>}
   {seq && <div class="sequence">
     <div class="actors">{seq.actors.map(actor => <b>{actor}</b>)}</div>
     <ol>

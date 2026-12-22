@@ -3,6 +3,14 @@ import type { Story } from './types'
 export default [
   {
     slug: 'kotech',
+    architecture: {
+      service: 'Unified University Research Portal',
+      paths: [
+        ['Site access', 'Verify platform and site membership', 'Allow or deny access'],
+        ['Researcher search', 'Limit search to affiliated sites', 'Build a dynamic jOOQ query', 'Query across sites in MySQL'],
+        ['AI search', 'Publish request to RabbitMQ', 'Process asynchronously via an external AI service', 'Receive response via RabbitMQ', 'Store results in Redis', 'Retrieve results by request ID'],
+      ],
+    },
     summary: 'A multi-tenant research-data platform that serves several universities from one portal.',
     overview:
       'Kotech runs a research-data platform for universities covering researchers, patents, grants and other research content. Administrators, site managers and end users reach it through separate Admin, Manager and User APIs. I worked across those APIs in Kotlin, Java and Spring Boot: I added the platform layer that groups university sites, tuned MySQL queries, moved AI processing off the request path and took part in the Java-to-Kotlin migration. I also built Grafana dashboards on CloudWatch logs to monitor client IPs and API latency.',
@@ -36,13 +44,17 @@ export default [
         result:
           'One portal could serve multiple universities, posts from different sites could be shown on one board, and visibility rules lived in a single table instead of one per content type.',
         diagram: [
-          { label: 'Before', nodes: ['Site', 'Content', 'Per-content visibility tables'] },
-          { label: 'After', nodes: ['Platform', 'Site', 'Content'] },
+          { label: 'Before', tone: 'before', nodes: ['Site', 'Content', 'Per-content visibility tables'] },
+          { label: 'After', tone: 'after', nodes: ['Platform', 'Site', 'Content'] },
           { label: 'Access', nodes: ['Admin / Manager / User API', 'Platform visibility table', 'Posts from affiliated sites'] },
         ],
       },
       {
         id: 'researcher-query',
+        timings: [
+          { label: 'Mean name search', before: 5.84, after: 2.10 },
+          { label: 'Researcher listing', before: 61, after: 2.4 },
+        ],
         title: 'Speeding up researcher lookups',
         problem:
           'The researcher search read each researcher’s full employment history to work out their institution, processing far more rows than the result needed and keeping users waiting.',
@@ -52,8 +64,8 @@ export default [
         result:
           'Across seven sites, average name-search query time fell 64%, from 5.84 ms to 2.10 ms. The listing query examined 98% fewer rows (174,153 to 3,552) and took 2.4 ms instead of 61 ms. The shorter GROUP BY returned identical results in 42 search scenarios.',
         diagram: [
-          { label: 'Before', nodes: ['Researcher', 'Full employment history', 'GROUP BY 7 columns'] },
-          { label: 'After', nodes: ['Researcher', 'Institution mapping', 'Composite index', 'GROUP BY 3 columns'] },
+          { label: 'Before', tone: 'before', nodes: ['Researcher', 'Full employment history', 'GROUP BY 7 columns'] },
+          { label: 'After', tone: 'after', nodes: ['Researcher', 'Institution mapping', 'Composite index', 'GROUP BY 3 columns'] },
         ],
       },
       {
@@ -64,8 +76,8 @@ export default [
         action: 'I fetched the related data for the whole page at once instead of note by note.',
         result: 'Related queries dropped from two per note to two per page, reducing database load.',
         diagram: [
-          { label: 'Before', nodes: ['Page of notes', 'Each note', '2 queries per note'] },
-          { label: 'After', nodes: ['Page of notes', '2 queries per page'] },
+          { label: 'Before', tone: 'before', nodes: ['Page of notes', 'Each note', '2 queries per note'] },
+          { label: 'After', tone: 'after', nodes: ['Page of notes', '2 queries per page'] },
         ],
       },
       {
@@ -78,7 +90,7 @@ export default [
         result:
           'Requests returned without waiting for AI processing to complete, so users could keep working while it ran.',
         diagram: [
-          { label: 'Before', nodes: ['User request', 'AI processing', 'Response'] },
+          { label: 'Before', tone: 'before', nodes: ['User request', 'AI processing', 'Response'] },
         ],
         sequence: {
           actors: ['User', 'API', 'Async processing'],
@@ -108,8 +120,8 @@ export default [
         action: 'I invalidated the banner cache only for the affected site on creation and deletion.',
         result: 'The homepage reflected additions and removals without clearing other sites’ caches.',
         diagram: [
-          { label: 'Before', nodes: ['Banner added or deleted', 'Cache unchanged', 'Old banner served'] },
-          { label: 'After', nodes: ['Banner added or deleted', 'Site cache entry evicted', 'New banner served'] },
+          { label: 'Before', tone: 'before', nodes: ['Banner added or deleted', 'Cache unchanged', 'Old banner served'] },
+          { label: 'After', tone: 'after', nodes: ['Banner added or deleted', 'Site cache entry evicted', 'New banner served'] },
         ],
       },
       {
@@ -127,6 +139,14 @@ export default [
   },
   {
     slug: 'the-swing',
+    architecture: {
+      service: 'Taxi admin service · Kotlin / Spring Boot',
+      paths: [
+        ['Driver registration', 'Slack actions', 'Updated notification'],
+        ['Payment support', 'Retry or refund', 'Ride & settlement sync'],
+        ['Settlements', 'Fare & bonus rules', 'Calculated amounts'],
+      ],
+    },
     summary: 'Taxi operations services, including a standalone admin backend for drivers, trips, payments and settlements.',
     overview:
       'THE SWING runs a taxi service whose operations team and customer support manage drivers, trips, payments and settlements. I built the taxi admin backend as a standalone Spring service starting from an empty repository, using Kotlin, Spring Boot and QueryDSL. My work covered the domain structure, Slack-based driver approval, self-service payment tools for customer support, settlement calculation and deployment through GitHub Actions, AWS ECR and ECS.',
@@ -152,8 +172,8 @@ export default [
         result:
           'Admin failures were isolated from the main application, and each domain plus each external integration had a clear place in the code.',
         diagram: [
-          { label: 'Before', nodes: ['Main application', 'Admin features inside'] },
-          { label: 'After', nodes: ['Main application', 'Inter-service client', 'Standalone admin service'] },
+          { label: 'Before', tone: 'before', nodes: ['Main application', 'Admin features inside'] },
+          { label: 'After', tone: 'after', nodes: ['Main application', 'Inter-service client', 'Standalone admin service'] },
           { label: 'Admin domains', nodes: ['Drivers · Trips', 'Users · Shared infrastructure', 'Slack / service clients'] },
           { label: 'Deploy', nodes: ['GitHub Actions', 'ECR (commit tag)', 'ECS'] },
         ],
@@ -168,10 +188,10 @@ export default [
         result:
           'Operators handled driver registrations directly in Slack without manual data entry by developers, and customer support resolved routine payment retries and refunds without developer intervention.',
         diagram: [
-          { label: 'Driver: before', nodes: ['Slack notification', 'Developer enters data'] },
-          { label: 'Driver: after', nodes: ['Approve / Reject in Slack', 'Admin backend', 'Slack message updated'] },
-          { label: 'Payments: before', nodes: ['Customer support', 'Developer', 'Retry / refund'] },
-          { label: 'Payments: after', nodes: ['Customer support', 'Admin API', 'Retry / refund'] },
+          { label: 'Driver: before', tone: 'before', nodes: ['Slack notification', 'Developer enters data'] },
+          { label: 'Driver: after', tone: 'after', nodes: ['Approve / Reject in Slack', 'Admin backend', 'Slack message updated'] },
+          { label: 'Payments: before', tone: 'before', nodes: ['Customer support', 'Developer', 'Retry / refund'] },
+          { label: 'Payments: after', tone: 'after', nodes: ['Customer support', 'Admin API', 'Retry / refund'] },
         ],
       },
       {
@@ -182,8 +202,8 @@ export default [
           'I translated the spreadsheet rules for fares, tolls, commissions and driver bonuses into Kotlin and exposed the calculations through admin APIs.',
         result: 'Taxi settlement calculations were automated and available from the admin backend.',
         diagram: [
-          { label: 'Before', nodes: ['Excel rules', 'Settlement calculation'] },
-          { label: 'After', nodes: ['Rules in backend', 'Admin API', 'Settlement result'] },
+          { label: 'Before', tone: 'before', nodes: ['Excel rules', 'Settlement calculation'] },
+          { label: 'After', tone: 'after', nodes: ['Rules in backend', 'Admin API', 'Settlement result'] },
         ],
       },
     ],

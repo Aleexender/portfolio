@@ -3,6 +3,14 @@ import type { Story } from './types'
 export default [
   {
     slug: 'percent-hotel',
+    architecture: {
+      service: 'Percent Hotel · 숙박권 양도',
+      paths: [
+        ['메인 페이지', '지역·주말 상품 조회', '할인 상품 목록'],
+        ['찜 목록', 'MySQL 가격 계산', '현재 적용 가격'],
+        ['거래 내역', '내역 조회 API', '구매·판매 내역'],
+      ],
+    },
     summary: '취소할 수 없는 숙소 예약을 사고파는 양도 거래 플랫폼',
     overview:
       '퍼센트 호텔은 무료 취소가 안 되는 숙소 예약을 가진 사람이 예약을 판매로 올리고, 다른 사용자가 할인된 가격에 사는 서비스입니다. 야놀자 백엔드 부트캠프에서 PM 5명, UX/UI 1명, 프론트엔드 5명, 백엔드 4명 등 15명이 함께 만들었고 최종 프로젝트 평가에서 전체 2위를 했습니다. 저는 백엔드 팀장을 맡아 상품 검색, 메인 페이지 상품 노출, 구매·판매 내역 API를 담당했습니다. 부트캠프가 끝난 뒤에도 2024년 6월까지 서비스를 이어서 개발·유지보수했고, 이때 찜 기능을 추가했습니다.',
@@ -37,6 +45,7 @@ export default [
       },
       {
         id: 'wishlist-discount',
+        timeline: { initial: '1차 가격', discount: '2차 할인가', threshold: '할인 시작', end: '체크인' },
         title: '할인 일정을 따르는 찜 목록 가격',
         problem:
           '판매자는 체크인 몇 시간 전부터 적용되는 더 낮은 2차 가격을 정할 수 있습니다. 찜 목록이 1차 가격을 저장하거나 그대로 쓰면 할인 시점이 지난 뒤에도 예전 가격이 보입니다.',
@@ -58,8 +67,8 @@ export default [
           '해당 쿼리에 상품 ID나 결제 ID 기준 GROUP BY를 추가했습니다. 찜 목록 쿼리는 이미지 컬럼을 MAX()로 묶어 상품마다 이미지 한 장만 돌려줍니다.',
         result: '검색 결과, 구매 내역, 찜 목록에서 상품과 거래가 한 번씩만 나옵니다.',
         diagram: [
-          { label: '이전', nodes: ['상품 1개', '이미지 N장 조인', 'N행'] },
-          { label: '이후', nodes: ['상품 1개', 'ID로 GROUP BY', '1행'] },
+          { label: '이전', tone: 'before', nodes: ['상품 1개', '이미지 N장 조인', 'N행'] },
+          { label: '이후', tone: 'after', nodes: ['상품 1개', 'ID로 GROUP BY', '1행'] },
         ],
       },
       {
@@ -74,14 +83,22 @@ export default [
           'API 테스트가 통과해도 실제 DB에서 가격을 결정하는 로직은 검증되지 않는다는 점을 확인했습니다.',
         lesson: '테스트 DB의 SQL 방언이 운영 DB와 다르면 운영 쿼리가 테스트되지 않은 채 남을 수 있습니다.',
         diagram: [
-          { label: '운영', nodes: ['찜 쿼리', 'MySQL', '할인 적용'] },
-          { label: '테스트', nodes: ['찜 쿼리', 'H2', '실행 불가'] },
+          { label: '운영', tone: 'after', nodes: ['찜 쿼리', 'MySQL', '할인 적용'] },
+          { label: '테스트', tone: 'before', nodes: ['찜 쿼리', 'H2', '실행 불가'] },
         ],
       },
     ],
   },
   {
     slug: 'ploutos',
+    architecture: {
+      service: 'Ploutos · KIS 시세 데이터',
+      paths: [
+        ['일봉', '누락 구간 보충', 'MySQL'],
+        ['현재가', '10초마다 갱신', 'Redis · TTL 30초'],
+        ['차트', 'OHLCV 집계', '5개 주기'],
+      ],
+    },
     summary: '국내·미국 주식의 현재가와 차트를 제공하는 백엔드',
     overview:
       'Ploutos는 종목 상세 화면에서 KRX, NASDAQ, NYSE 종목의 현재가, 주요 지표, 가격 차트를 보여 주는 서비스입니다. 시세는 한국투자증권(KIS) Open API에서 받습니다. 저는 주식 데이터 백엔드를 맡아 MySQL 일봉 저장, Redis 현재가 캐시, 차트 API를 만들었습니다. GitHub Actions에서 Claude Code로 PR을 리뷰하는 흐름도 구성했습니다.',
@@ -146,8 +163,8 @@ export default [
         lesson:
           '제공자가 일관되게 주지 않는 기준가에 기대는 규칙보다, 관측된 증상인 "값이 똑같다"를 직접 잡는 규칙이 더 잘 버텼습니다.',
         diagram: [
-          { label: '이전', nodes: ['장 전 시세', '어제 값 복제', '봉 하나 더'] },
-          { label: '이후', nodes: ['장 전 시세', '직전 봉과 같은가', '붙이지 않음'] },
+          { label: '이전', tone: 'before', nodes: ['장 전 시세', '어제 값 복제', '봉 하나 더'] },
+          { label: '이후', tone: 'after', nodes: ['장 전 시세', '직전 봉과 같은가', '붙이지 않음'] },
         ],
       },
       {

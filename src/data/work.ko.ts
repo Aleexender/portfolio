@@ -3,6 +3,14 @@ import type { Story } from './types'
 export default [
   {
     slug: 'kotech',
+    architecture: {
+      service: '대학 통합 연구 포털',
+      paths: [
+        ['사이트 접근', '플랫폼·사이트 소속 검증', '접근 허용 / 차단'],
+        ['연구자 검색', '소속 사이트 범위 설정', 'jOOQ 동적 쿼리 구성', 'MySQL 통합 조회'],
+        ['AI 검색', 'RabbitMQ 요청 발행', '외부 AI 서비스 비동기 처리', 'RabbitMQ 응답 수신', 'Redis 결과 저장', '요청 ID 기반 결과 조회'],
+      ],
+    },
     summary: '하나의 포털로 여러 대학을 지원하는 멀티테넌트 연구 데이터 플랫폼입니다.',
     overview:
       '코텍은 연구자, 특허, 연구과제 등 대학의 연구 데이터를 다루는 플랫폼을 운영합니다. 관리자, 사이트 매니저, 일반 사용자가 각각 Admin, Manager, User API를 통해 플랫폼을 이용합니다. 저는 Kotlin, Java, Spring Boot로 세 API 전반을 개발하면서 대학 사이트를 묶는 플랫폼 계층을 추가하고, MySQL 쿼리를 개선하고, AI 처리를 요청 흐름에서 분리했으며, Java에서 Kotlin으로의 전환에 참여했습니다. CloudWatch 로그 기반으로 클라이언트 IP와 API 지연 시간을 보는 Grafana 대시보드도 만들었습니다.',
@@ -35,13 +43,17 @@ export default [
         result:
           '하나의 포털로 여러 대학을 지원할 수 있게 되었고, 여러 사이트의 게시글을 한 게시판에서 보여줄 수 있었으며, 노출 규칙이 콘텐츠별 테이블 대신 하나의 테이블에서 관리되었습니다.',
         diagram: [
-          { label: '이전', nodes: ['사이트', '콘텐츠', '콘텐츠별 노출 테이블'] },
-          { label: '이후', nodes: ['플랫폼', '사이트', '콘텐츠'] },
+          { label: '이전', tone: 'before', nodes: ['사이트', '콘텐츠', '콘텐츠별 노출 테이블'] },
+          { label: '이후', tone: 'after', nodes: ['플랫폼', '사이트', '콘텐츠'] },
           { label: '접근', nodes: ['Admin / Manager / User API', '플랫폼 노출 테이블', '소속 사이트 게시글'] },
         ],
       },
       {
         id: 'researcher-query',
+        timings: [
+          { label: '이름 검색 평균', before: 5.84, after: 2.10 },
+          { label: '연구자 목록 조회', before: 61, after: 2.4 },
+        ],
         title: '연구자 조회 속도 개선',
         problem:
           '연구자 검색이 소속 기관을 알아내려고 연구자마다 전체 재직 이력을 읽고 있었습니다. 결과에 필요한 것보다 훨씬 많은 데이터를 처리했고, 그만큼 사용자가 오래 기다렸습니다.',
@@ -50,8 +62,8 @@ export default [
           '전체 재직 이력 대신 기관 매핑을 조인하고 MySQL 인덱스를 조정했습니다. 연구자 목록 조회에는 재직 이력 ID와 사이트 ID를 묶은 복합 인덱스를 추가했습니다. GROUP BY 컬럼도 7개에서 3개로 줄였습니다.',
         result: '7개 사이트의 연구자 이름 검색 쿼리 평균 실행 시간이 5.84ms에서 2.10ms로 64% 줄었습니다. 목록 조회는 검사 행이 174,153개에서 3,552개로 98% 줄고 실행 시간이 61ms에서 2.4ms로 단축됐습니다. GROUP BY 변경 전후로 검색 조건 42개에서 결과가 일치했습니다.',
         diagram: [
-          { label: '이전', nodes: ['연구자', '전체 재직 이력', 'GROUP BY 7개 컬럼'] },
-          { label: '이후', nodes: ['연구자', '기관 매핑', '복합 인덱스', 'GROUP BY 3개 컬럼'] },
+          { label: '이전', tone: 'before', nodes: ['연구자', '전체 재직 이력', 'GROUP BY 7개 컬럼'] },
+          { label: '이후', tone: 'after', nodes: ['연구자', '기관 매핑', '복합 인덱스', 'GROUP BY 3개 컬럼'] },
         ],
       },
       {
@@ -61,8 +73,8 @@ export default [
         action: '연관 데이터를 회의록 단위가 아니라 페이지 단위로 한 번에 가져오도록 바꿨습니다.',
         result: '연관 쿼리가 회의록당 2개에서 페이지당 2개로 줄어 DB 부하가 감소했습니다.',
         diagram: [
-          { label: '이전', nodes: ['회의록 페이지', '회의록마다', '회의록당 쿼리 2개'] },
-          { label: '이후', nodes: ['회의록 페이지', '페이지당 쿼리 2개'] },
+          { label: '이전', tone: 'before', nodes: ['회의록 페이지', '회의록마다', '회의록당 쿼리 2개'] },
+          { label: '이후', tone: 'after', nodes: ['회의록 페이지', '페이지당 쿼리 2개'] },
         ],
       },
       {
@@ -72,7 +84,7 @@ export default [
         action: 'AI 검색 요청을 RabbitMQ에 넣고 요청 ID를 즉시 반환했습니다. 클라이언트는 이 ID로 Redis에 저장된 검색 결과를 조회할 수 있습니다.',
         result: '요청이 AI 처리 완료를 기다리지 않고 응답하게 되어, 사용자가 처리 중에도 작업을 이어갈 수 있었습니다.',
         diagram: [
-          { label: '이전', nodes: ['사용자 요청', 'AI 처리', '응답'] },
+          { label: '이전', tone: 'before', nodes: ['사용자 요청', 'AI 처리', '응답'] },
         ],
         sequence: {
           actors: ['사용자', 'API', '비동기 처리'],
@@ -100,8 +112,8 @@ export default [
         action: '배너 등록·삭제 시 해당 사이트의 배너 캐시만 무효화했습니다.',
         result: '다른 사이트의 캐시는 유지하면서 해당 홈페이지에 배너 등록·삭제가 반영됐습니다.',
         diagram: [
-          { label: '이전', nodes: ['배너 등록·삭제', '캐시 그대로', '이전 배너 노출'] },
-          { label: '이후', nodes: ['배너 등록·삭제', '사이트 캐시 항목 삭제', '새 배너 노출'] },
+          { label: '이전', tone: 'before', nodes: ['배너 등록·삭제', '캐시 그대로', '이전 배너 노출'] },
+          { label: '이후', tone: 'after', nodes: ['배너 등록·삭제', '사이트 캐시 항목 삭제', '새 배너 노출'] },
         ],
       },
       {
@@ -119,6 +131,14 @@ export default [
   },
   {
     slug: 'the-swing',
+    architecture: {
+      service: '택시 어드민 서비스 · Kotlin / Spring Boot',
+      paths: [
+        ['기사 가입', 'Slack 승인·거절', '알림 갱신'],
+        ['결제 지원', '재결제·환불', '운행·정산 동기화'],
+        ['정산', '운임·보너스 규칙', '정산 금액'],
+      ],
+    },
     summary: '기사, 운행, 결제, 정산을 관리하는 독립 어드민 백엔드를 포함한 택시 운영 서비스입니다.',
     overview:
       '더스윙은 택시 서비스를 운영하며, 운영팀과 고객지원팀이 기사, 운행, 결제, 정산을 관리합니다. 저는 Kotlin, Spring Boot, QueryDSL로 택시 어드민 백엔드를 빈 저장소에서 시작해 독립 Spring 서비스로 만들었습니다. 도메인 구조, Slack 기반 기사 승인, 고객지원용 결제 처리 API, 정산 계산, 그리고 GitHub Actions와 AWS ECR, ECS를 통한 배포를 맡았습니다.',
@@ -142,8 +162,8 @@ export default [
           '빈 저장소에서 어드민 백엔드를 독립 Spring 서비스로 만들고, 기사·운행·사용자·공통 인프라 패키지로 나눴습니다. Slack 메시지 전송과 서비스 간 통신은 전용 클라이언트 뒤에 두었습니다. 배포는 GitHub Actions에서 AWS ECR, ECS로 이어지도록 구성하고, 이미지에 커밋 기반 태그를 붙이고 워크플로를 순차 실행하도록 했습니다.',
         result: '어드민 장애가 메인 애플리케이션과 격리되었고, 각 도메인과 외부 연동이 코드에서 명확한 자리를 갖게 되었습니다.',
         diagram: [
-          { label: '이전', nodes: ['메인 애플리케이션', '내부 어드민 기능'] },
-          { label: '이후', nodes: ['메인 애플리케이션', '서비스 간 클라이언트', '독립 어드민 서비스'] },
+          { label: '이전', tone: 'before', nodes: ['메인 애플리케이션', '내부 어드민 기능'] },
+          { label: '이후', tone: 'after', nodes: ['메인 애플리케이션', '서비스 간 클라이언트', '독립 어드민 서비스'] },
           { label: '어드민 도메인', nodes: ['기사 · 운행', '사용자 · 공통 인프라', 'Slack / 서비스 클라이언트'] },
           { label: '배포', nodes: ['GitHub Actions', 'ECR (커밋 태그)', 'ECS'] },
         ],
@@ -158,10 +178,10 @@ export default [
         result:
           '운영팀은 개발자의 수동 입력 없이 Slack에서 바로 기사 등록을 처리했고, 고객지원팀은 일상적인 결제 재시도와 환불을 개발자 개입 없이 해결했습니다.',
         diagram: [
-          { label: '기사 등록: 이전', nodes: ['Slack 알림', '개발자가 직접 입력'] },
-          { label: '기사 등록: 이후', nodes: ['Slack에서 승인 / 거절', '어드민 백엔드', 'Slack 메시지 갱신'] },
-          { label: '결제: 이전', nodes: ['고객지원팀', '개발자', '재시도 / 환불'] },
-          { label: '결제: 이후', nodes: ['고객지원팀', '어드민 API', '재시도 / 환불'] },
+          { label: '기사 등록: 이전', tone: 'before', nodes: ['Slack 알림', '개발자가 직접 입력'] },
+          { label: '기사 등록: 이후', tone: 'after', nodes: ['Slack에서 승인 / 거절', '어드민 백엔드', 'Slack 메시지 갱신'] },
+          { label: '결제: 이전', tone: 'before', nodes: ['고객지원팀', '개발자', '재시도 / 환불'] },
+          { label: '결제: 이후', tone: 'after', nodes: ['고객지원팀', '어드민 API', '재시도 / 환불'] },
         ],
       },
       {
@@ -171,8 +191,8 @@ export default [
         action: 'Excel에 정의된 운임·통행료·수수료·기사 보너스 규칙을 Kotlin으로 구현하고 정산 계산 결과를 어드민 API로 제공했습니다.',
         result: '택시 정산 계산이 자동화되어 어드민 백엔드에서 바로 확인할 수 있게 되었습니다.',
         diagram: [
-          { label: '이전', nodes: ['Excel 규칙', '정산 계산'] },
-          { label: '이후', nodes: ['백엔드 규칙', '어드민 API', '정산 결과'] },
+          { label: '이전', tone: 'before', nodes: ['Excel 규칙', '정산 계산'] },
+          { label: '이후', tone: 'after', nodes: ['백엔드 규칙', '어드민 API', '정산 결과'] },
         ],
       },
     ],

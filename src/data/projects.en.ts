@@ -3,6 +3,14 @@ import type { Story } from './types'
 export default [
   {
     slug: 'percent-hotel',
+    architecture: {
+      service: 'Percent Hotel · Booking resale',
+      paths: [
+        ['Homepage', 'City & weekend offers', 'Discounted listings'],
+        ['Wishlist', 'MySQL pricing query', 'Current price'],
+        ['Transactions', 'History API', 'Purchases & sales'],
+      ],
+    },
     summary: 'A resale marketplace for non-refundable hotel bookings.',
     overview:
       'Percent Hotel lets guests who hold a non-cancellable hotel booking list it for resale, and lets other users buy it at a discount. It was built by a team of 15 (5 PM, 1 UX/UI, 5 frontend, 4 backend) in the Yanolja backend bootcamp and placed second overall in the final project competition. I led the backend team and owned product search, the home page listings, and the purchase and sale history APIs. After the bootcamp I kept developing and maintaining the service through June 2024 and added wishlists in that period.',
@@ -37,6 +45,7 @@ export default [
       },
       {
         id: 'wishlist-discount',
+        timeline: { initial: 'First price', discount: 'Discounted price', threshold: 'Discount starts', end: 'Check-in' },
         title: 'Wishlist prices that follow the discount schedule',
         problem:
           'A seller can set a second, lower price that applies a set number of hours before check-in. A wishlist that stored or reused the first price would show users a stale amount once that window opened.',
@@ -58,8 +67,8 @@ export default [
           'Added GROUP BY on the listing or payment ID to the affected queries. In the wishlist query, the image column is reduced with MAX() so each listing returns one image.',
         result: 'Each listing or transaction appears once in search results, purchase history, and the wishlist.',
         diagram: [
-          { label: 'Before', nodes: ['1 listing', 'Join N images', 'N rows'] },
-          { label: 'After', nodes: ['1 listing', 'Group by ID', '1 row'] },
+          { label: 'Before', tone: 'before', nodes: ['1 listing', 'Join N images', 'N rows'] },
+          { label: 'After', tone: 'after', nodes: ['1 listing', 'Group by ID', '1 row'] },
         ],
       },
       {
@@ -74,14 +83,22 @@ export default [
           'The review identified a gap in database coverage that passing API tests did not reveal.',
         lesson: 'A test database with a different SQL dialect can leave production queries untested.',
         diagram: [
-          { label: 'Production', nodes: ['Wishlist query', 'MySQL', 'Discount applied'] },
-          { label: 'Tests', nodes: ['Wishlist query', 'H2', 'Not runnable'] },
+          { label: 'Production', tone: 'after', nodes: ['Wishlist query', 'MySQL', 'Discount applied'] },
+          { label: 'Tests', tone: 'before', nodes: ['Wishlist query', 'H2', 'Not runnable'] },
         ],
       },
     ],
   },
   {
     slug: 'ploutos',
+    architecture: {
+      service: 'Ploutos · KIS market data',
+      paths: [
+        ['Daily prices', 'Fill missing dates', 'MySQL'],
+        ['Live quotes', 'Refresh every 10 s', 'Redis · 30 s TTL'],
+        ['Charts', 'Aggregate OHLCV', 'Five intervals'],
+      ],
+    },
     summary: 'Stock quote and chart backend for Korean and US equities.',
     overview:
       'Ploutos shows current prices, key indicators, and price charts for KRX, NASDAQ, and NYSE stocks on a stock detail screen. Prices come from the Korea Investment & Securities (KIS) Open API. I built the stock data backend: daily price storage in MySQL, the Redis quote cache, and the chart API. I also set up Claude Code PR reviews in GitHub Actions.',
@@ -146,8 +163,8 @@ export default [
         lesson:
           'A rule tied to the observed symptom, identical values, held up better than one that depended on a reference price the provider did not keep consistent.',
         diagram: [
-          { label: 'Before', nodes: ['Premarket quote', 'Copy of yesterday', 'Extra candle'] },
-          { label: 'After', nodes: ['Premarket quote', 'Equals last candle?', 'Skip'] },
+          { label: 'Before', tone: 'before', nodes: ['Premarket quote', 'Copy of yesterday', 'Extra candle'] },
+          { label: 'After', tone: 'after', nodes: ['Premarket quote', 'Equals last candle?', 'Skip'] },
         ],
       },
       {
