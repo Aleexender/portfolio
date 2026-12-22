@@ -7,20 +7,20 @@ export default [
     overview:
       'Kotech runs a research-data platform for universities covering researchers, patents, grants and other research content. Administrators, site managers and end users reach it through separate Admin, Manager and User APIs. I worked across those APIs in Kotlin, Java and Spring Boot: I added the platform layer that groups university sites, tuned MySQL queries, moved AI processing off the request path and took part in the Java-to-Kotlin migration. I also built Grafana dashboards on CloudWatch logs to monitor client IPs and API latency.',
     highlights: [
-      'Grouped university sites under one platform and verified access rules with 40 API and query tests.',
-      'Made researcher lookups about 3× faster by querying institution mappings instead of full employment histories.',
+      'Grouped university sites under one platform and wrote 40 API and query tests for board features and site permissions.',
+      'Cut average name-search query time by 64% across seven sites. A composite index reduced researcher listing query time from 61 ms to 2.4 ms.',
       'Fixed an N+1 problem in meeting notes: two related queries per page instead of two per note.',
-      'Moved AI tasks off the request path with RabbitMQ and Redis. Fixed stale banner caches per site.',
+      'Queued AI searches in RabbitMQ and stored results in Redis for retrieval by request ID.',
       'Helped migrate six modules to Kotlin and built Grafana dashboards for API latency and client IPs.',
     ],
     contributions: [
       'Wrote feature-level tests for REST APIs across eight domains, from patents to grants.',
       'Unified posts from multiple sites on one board with title and body filters and pinned notices.',
-      'Integrated an external AI service into the platform’s search.',
+      'Integrated an external AI service to search seven types of content across university sites.',
       'Integrated the Google Drive API so designers could update in-app workflow guides without a developer.',
-      'Generated OpenAPI specifications from Spring REST Docs tests to keep documentation in step with the implementation.',
+      'Added Spring REST Docs tests to the existing OpenAPI generation pipeline.',
       'Removed setters from entities to restrict direct state changes.',
-      'Automated Kotlin style checks in code review so reviewers could focus on business logic and design.',
+      'Included existing Kotlin style checks in shared Claude Code instructions so developers could run them before review.',
       'Shared Claude Code project instructions and reusable agent configurations with the team.',
     ],
     cases: [
@@ -32,7 +32,7 @@ export default [
         decision:
           'Treat the platform as a level above sites and resolve visibility once at that level instead of per content type.',
         action:
-          'I grouped sites under a platform across the Admin, Manager and User APIs, consolidated the content-specific visibility tables into one platform-level table, and enforced access control so users could not read posts from sites they were not affiliated with. I covered the rules with 40 API and query tests.',
+          'I added a platform layer across the Admin, Manager and User APIs, consolidated seven visibility tables into one and restricted posts to users from affiliated sites. I wrote 40 API and query tests covering board features and permissions.',
         result:
           'One portal could serve multiple universities, posts from different sites could be shown on one board, and visibility rules lived in a single table instead of one per content type.',
         diagram: [
@@ -48,19 +48,19 @@ export default [
           'The researcher search read each researcher’s full employment history to work out their institution, processing far more rows than the result needed and keeping users waiting.',
         decision: 'Query the institution mapping directly, since the search only needs each researcher’s institution.',
         action:
-          'I rewrote the query to join institution mappings instead of employment histories, added four composite indexes along the MySQL join path and removed four redundant columns from the GROUP BY, leaving three.',
+          'I joined institution mappings instead of scanning employment histories and tuned the MySQL indexes. For the listing query, I added a composite index on employment history and site IDs. I also reduced the GROUP BY from seven columns to three.',
         result:
-          'Researcher lookups became about 3x faster, and the simpler GROUP BY returned identical results.',
+          'Across seven sites, average name-search query time fell 64%, from 5.84 ms to 2.10 ms. The listing query examined 98% fewer rows (174,153 to 3,552) and took 2.4 ms instead of 61 ms. The shorter GROUP BY returned identical results in 42 search scenarios.',
         diagram: [
           { label: 'Before', nodes: ['Researcher', 'Full employment history', 'GROUP BY 7 columns'] },
-          { label: 'After', nodes: ['Researcher', 'Institution mapping', '4 composite indexes', 'GROUP BY 3 columns'] },
+          { label: 'After', nodes: ['Researcher', 'Institution mapping', 'Composite index', 'GROUP BY 3 columns'] },
         ],
       },
       {
         id: 'meeting-notes-n-plus-one',
         title: 'Removing an N+1 query from meeting notes',
         problem:
-          'Loading a page of meeting notes ran two related queries for every note, so database work grew with the page size.',
+          'During a refactor, loading a page of meeting notes ran two related queries per note, so database work grew with page size.',
         action: 'I fetched the related data for the whole page at once instead of note by note.',
         result: 'Related queries dropped from two per note to two per page, reducing database load.',
         diagram: [
@@ -74,7 +74,7 @@ export default [
         problem:
           'AI tasks ran inside the user’s request, so the API could not respond until the slower AI work finished and users had to wait.',
         action:
-          'I moved AI task processing to an asynchronous flow built on RabbitMQ and Redis, and integrated the external AI service into the platform’s search.',
+          'I queued AI search requests through RabbitMQ and returned a request ID immediately. Clients could use that ID to retrieve completed results from Redis.',
         result:
           'Requests returned without waiting for AI processing to complete, so users could keep working while it ran.',
         diagram: [
@@ -82,7 +82,7 @@ export default [
         ],
         sequence: {
           actors: ['User', 'API', 'Async processing'],
-          request: 'Request', submit: 'Queue task', response: 'Return control', background: 'Run AI task',
+          request: 'Request', submit: 'Queue task', response: 'Return request ID', background: 'Run AI task',
         },
       },
       {
@@ -91,11 +91,11 @@ export default [
         problem:
           'Six modules mixed Java and Kotlin. The migration needed to preserve existing behavior.',
         action:
-          'The incremental migration covered 385 Java files and 86 new test classes. I worked on the conversion and regression tests, separated read-only jOOQ queries from transactional JPA writes and removed entity setters.',
+          'I helped migrate six Spring Boot modules in stages and updated regression tests to check existing API behavior. I used jOOQ for complex reads and Spring Data JPA for transactional writes, and removed entity setters.',
         result:
-          'All six modules moved to Kotlin with the existing behavior checked by tests, and read and write paths became separate.',
+          'The team could check for changes in API behavior as each module moved from Java to Kotlin.',
         diagram: [
-          { label: 'Timeline', nodes: ['6 mixed modules', 'Incremental conversion and tests', 'Kotlin modules'] },
+          { label: 'Timeline', nodes: ['6 mixed modules', 'Incremental conversion and tests', 'API behavior checks'] },
           { label: 'Reads', nodes: ['Query', 'jOOQ'] },
           { label: 'Writes', nodes: ['Command', 'Transactional JPA service'] },
         ],
@@ -104,19 +104,19 @@ export default [
         id: 'banner-cache',
         title: 'Invalidating cached banners per site',
         problem:
-          'Homepage banners were cached in Redis per site, but updating a banner did not invalidate the cached entry, so a site could keep serving the old banner.',
-        action: 'I invalidated the affected site’s Redis cache entry whenever its homepage banner was updated.',
-        result: 'Banner updates showed up consistently on the right site.',
+          'Creating or deleting a homepage banner could leave an outdated banner in the site’s Redis cache.',
+        action: 'I invalidated the banner cache only for the affected site on creation and deletion.',
+        result: 'The homepage reflected additions and removals without clearing other sites’ caches.',
         diagram: [
-          { label: 'Before', nodes: ['Banner updated', 'Cache unchanged', 'Old banner served'] },
-          { label: 'After', nodes: ['Banner updated', 'Site cache entry evicted', 'New banner served'] },
+          { label: 'Before', nodes: ['Banner added or deleted', 'Cache unchanged', 'Old banner served'] },
+          { label: 'After', nodes: ['Banner added or deleted', 'Site cache entry evicted', 'New banner served'] },
         ],
       },
       {
         id: 'api-monitoring',
         title: 'Monitoring client IPs and API latency',
         problem: 'There was no dashboard to see which client IPs were calling the APIs or how long each API took.',
-        action: 'I built Grafana dashboards on top of CloudWatch logs that track client IPs and latency per API.',
+        action: 'I charted client IPs and per-API response times (mean and p95) in Grafana using AWS CloudWatch Logs.',
         result: 'The team could watch for unusual clients and slow APIs from one place, supporting security and performance monitoring.',
         diagram: [
           { label: 'Flow', nodes: ['API logs', 'CloudWatch', 'Grafana'] },
@@ -131,13 +131,13 @@ export default [
     overview:
       'THE SWING runs a taxi service whose operations team and customer support manage drivers, trips, payments and settlements. I built the taxi admin backend as a standalone Spring service starting from an empty repository, using Kotlin, Spring Boot and QueryDSL. My work covered the domain structure, Slack-based driver approval, self-service payment tools for customer support, settlement calculation and deployment through GitHub Actions, AWS ECR and ECS.',
     highlights: [
-      'Extracted the taxi admin backend from the main application into a standalone Spring service to isolate failures.',
-      'Added approval and rejection actions to Slack notifications so driver registrations no longer needed manual data entry by developers.',
-      'Built admin APIs that let customer support retry payments and issue refunds without developer intervention.',
-      'Implemented Excel-based settlement rules in the backend and exposed them through admin APIs to automate settlement calculations.',
+      'Built a standalone taxi admin service in Kotlin and Spring Boot to isolate failures from the main application.',
+      'Enabled operators to approve or reject driver applications directly in Slack and see the decision in the original notification.',
+      'Built self-service APIs for payment retries and refunds that synchronized ride status and updated settlement records.',
+      'Automated taxi settlements by translating Excel rules for fares, tolls, commissions and driver bonuses into Kotlin.',
     ],
     contributions: [
-      'Organized the admin backend into four domain packages: drivers, trips, users and administration.',
+      'Separated driver, ride, user and shared infrastructure code into four packages.',
       'Wrapped Slack messaging and inter-service calls in dedicated clients, keeping business logic separate from external APIs.',
       'Set up deployments through GitHub Actions to AWS ECR and ECS with commit-based image tags and serialized workflows.',
     ],
@@ -148,13 +148,13 @@ export default [
         problem:
           'The taxi admin features lived inside the main application, so a problem in admin code could affect the main service.',
         action:
-          'I built the admin backend as a standalone Spring service from an empty repository, organized it into drivers, trips, users and administration packages, and put Slack messaging and inter-service communication behind dedicated clients. I deployed it through GitHub Actions to AWS ECR and ECS, tagging images by commit and serializing workflow runs.',
+          'I built the admin backend as a standalone Spring service from an empty repository, organized it into driver, ride, user and shared infrastructure packages, and put Slack messaging and inter-service communication behind dedicated clients. I deployed it through GitHub Actions to AWS ECR and ECS, tagging images by commit and serializing workflow runs.',
         result:
           'Admin failures were isolated from the main application, and each domain plus each external integration had a clear place in the code.',
         diagram: [
           { label: 'Before', nodes: ['Main application', 'Admin features inside'] },
           { label: 'After', nodes: ['Main application', 'Inter-service client', 'Standalone admin service'] },
-          { label: 'Admin domains', nodes: ['Drivers · Trips', 'Users · Administration', 'Slack / service clients'] },
+          { label: 'Admin domains', nodes: ['Drivers · Trips', 'Users · Shared infrastructure', 'Slack / service clients'] },
           { label: 'Deploy', nodes: ['GitHub Actions', 'ECR (commit tag)', 'ECS'] },
         ],
       },
@@ -164,7 +164,7 @@ export default [
         problem:
           'Driver registration notifications arrived in Slack, but approving or rejecting them required developers to enter the data by hand. Payment retries and refunds also had to go through a developer.',
         action:
-          'I added approve and reject actions to the Slack notifications, processed them in the admin backend and updated the Slack message once the action was handled. I also built admin APIs that customer support could use to retry payments and issue refunds themselves.',
+          'I added approve and reject actions to the Slack notifications, processed them in the admin backend and updated the Slack message once the action was handled. I also built admin APIs that customer support could use to retry payments and issue refunds themselves. The APIs synchronized ride status across services and updated settlement records.',
         result:
           'Operators handled driver registrations directly in Slack without manual data entry by developers, and customer support resolved routine payment retries and refunds without developer intervention.',
         diagram: [
@@ -179,7 +179,7 @@ export default [
         title: 'Turning spreadsheet settlement rules into an API',
         problem: 'Taxi settlement rules were defined in Excel, and calculations followed that spreadsheet rather than the system.',
         action:
-          'I implemented the Excel-based business rules in the backend and exposed the settlement calculations through admin APIs.',
+          'I translated the spreadsheet rules for fares, tolls, commissions and driver bonuses into Kotlin and exposed the calculations through admin APIs.',
         result: 'Taxi settlement calculations were automated and available from the admin backend.',
         diagram: [
           { label: 'Before', nodes: ['Excel rules', 'Settlement calculation'] },

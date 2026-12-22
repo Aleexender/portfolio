@@ -2,14 +2,14 @@ import type en from './en'
 
 export default {
   name: '김정훈', other: 'Jung Hun Kim', city: '서울, 대한민국',
-  intro: '약 10개월간 Java와 Kotlin으로 Spring Boot 기반 서비스를 개발했습니다. 코텍에서는 연구자 조회 속도를 약 3배 높였고, 사용자가 AI 처리 중에도 다른 일을 할 수 있도록 비동기 방식으로 전환했습니다. JUnit의 버그를 수정하고 Project Reactor의 코드를 리팩터링했습니다.',
+  intro: '약 10개월간 Java와 Kotlin으로 Spring Boot 기반 서비스를 개발했습니다. 코텍에서는 연구자 이름 검색 쿼리의 평균 실행 시간을 64% 줄이고, 사용자가 검색 결과를 기다리는 동안 다른 작업을 할 수 있도록 AI 검색을 비동기로 전환했습니다. JUnit의 버그를 수정하고 Project Reactor의 코드를 리팩터링했습니다.',
   skills: '기술 스택', groups: ['프로그래밍 언어', '프레임워크', '데이터베이스 및 메시징', '클라우드 및 인프라', '테스트 및 배포'],
   nav: { experience: '경력', projects: '프로젝트', source: '오픈소스', about: '학력 및 활동' },
   experience: '경력', projects: '개인 프로젝트', source: '오픈소스 기여',
   reviews: [
     '필드에는 주입할 수 있는 null을 생명주기 메서드에서는 거부하는 회귀 오류가 있었습니다. 불필요한 null 검사를 없애고 반환 타입에 @Nullable을 명시했습니다. 실행 전후 메서드에 모두 null이 전달되는지 통합 테스트로 검증했습니다.',
     '공백 제거 옵션을 꺼도 공백만 있는 CSV 필드가 null로 바뀌었습니다. 이 경우 빈 문자열만 검사하도록 수정하고, 따옴표 없는 공백은 보존하되 빈 필드는 null로 처리하는지 회귀 테스트를 추가했습니다.',
-    'Mono.wrap()에서 스레드 로컬 컨텍스트를 복원하는 조건이 여러 분기에 걸쳐 있었습니다. Publisher를 감싸는 동작은 유지하면서 중첩 조건과 반환 흐름을 정리했습니다.',
+    'Publisher 처리와 스레드 로컬 컨텍스트 복원 동작은 유지하면서 Mono.wrap()과 Mono.fromDirect()의 중첩 조건문과 반환 흐름을 단순화했습니다.',
     'Mono.subscribe()의 catch 블록에서 오류를 보고하고 메서드가 끝나는 지점에 있던 불필요한 return을 제거했습니다. 예외 처리 동작은 그대로 유지했습니다.'
   ],
   education: '학력', degree: '국제 호텔경영학 학사 · BA (Hons) International Hospitality Management',

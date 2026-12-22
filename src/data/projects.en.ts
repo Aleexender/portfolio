@@ -7,10 +7,10 @@ export default [
     overview:
       'Percent Hotel lets guests who hold a non-cancellable hotel booking list it for resale, and lets other users buy it at a discount. It was built by a team of 15 (5 PM, 1 UX/UI, 5 frontend, 4 backend) in the Yanolja backend bootcamp and placed second overall in the final project competition. I led the backend team and owned product search, the home page listings, and the purchase and sale history APIs. After the bootcamp I kept developing and maintaining the service through June 2024 and added wishlists in that period.',
     highlights: [
-      'Led the 4-person backend team; the project placed second overall in the bootcamp final competition.',
+      'Led the four-person backend team on a 15-person hotel booking resale project that placed second overall at Yanolja’s bootcamp.',
       'Built purchase and sale history APIs, including the sale detail view.',
       'Built the home page API that shows resale listings by city and for the coming weekend.',
-      'Applied scheduled second-stage discounts when the wishlist is read and checked IDs and prices in API tests.',
+      'Calculated wishlist discounts in MySQL at read time based on the hours left before check-in. API tests checked the response, not the SQL calculation.',
       'Fixed duplicate rows caused by one-to-many image joins in MySQL queries.',
     ],
     contributions: [
@@ -25,7 +25,7 @@ export default [
         problem:
           'Buyers and sellers had no view of their own trades, and the home page had no way to surface resale offers that were still available.',
         decision:
-          'For purchase history, I selected the needed fields through plain joins instead of a fetch join, because QueryDSL rejects a fetch join when the owner of the fetched association is not in the select list.',
+          'The purchase history screen did not need full payment entities. I used regular joins and a JPQL constructor projection in Spring Data JPA to load only the fields needed for the response.',
         action:
           'Built the purchase history, sale history, and sale detail APIs on top of the payment history domain. Built the home page API that returns listings grouped by city and a weekend section, with the discount rate computed in a pricing helper.',
         result:
@@ -87,9 +87,9 @@ export default [
       'Ploutos shows current prices, key indicators, and price charts for KRX, NASDAQ, and NYSE stocks on a stock detail screen. Prices come from the Korea Investment & Securities (KIS) Open API. I built the stock data backend: daily price storage in MySQL, the Redis quote cache, and the chart API. I also set up Claude Code PR reviews in GitHub Actions.',
     highlights: [
       'Synced confirmed daily prices from the KIS API into MySQL, fetching only the missing range.',
-      'Cached the latest quotes in Redis so repeated lookups do not hit the database or KIS.',
+      'Reduced repeat KIS calls by caching quotes in Redis for 30 seconds and refreshing recently viewed stocks every 10 seconds.',
       'Built day, week, month, quarter, and year candles on demand from stored daily prices.',
-      'Added regression tests so a repeated previous-day quote does not create an extra daily candle.',
+      'Fixed double-counted monthly volume by skipping duplicate premarket candles and added regression tests.',
       'Ran Claude Code reviews in GitHub Actions to flag missing tests and unmet spec acceptance criteria.',
     ],
     contributions: [
@@ -140,9 +140,9 @@ export default [
         decision:
           'Skip the live candle when all five OHLCV values equal the last confirmed candle, and when today falls outside the requested range. Compare amounts with BigDecimal.compareTo because stored prices have four decimals (115100.0000) and KIS returns integers.',
         action:
-          'Added reproduction tests that failed before the fix, plus a regression test that a live candle is still attached when the reference price differs from the stored close. The PR was closed and its change was folded into the overlapping PR; the current chart spec documents the value-equality rule.',
+          'I added regression tests for duplicate candles, mismatched reference prices and out-of-range dates. The fix was merged in PR #53.',
         result:
-          'Locally against the mock domain: 35 of 35 Korean stocks got today’s candle after the close with zero duplicates, and all past, future, and holiday-only ranges passed. The build ran 806 tests with 0 failures. The premarket case after the fix was verified only by unit tests.',
+          'After market close, all 36 Korean stocks had a current daily candle with no duplicates in the KIS mock environment. The next morning, the existing zero-open check filtered out all 36 quotes. Only unit tests reproduced the repeated prior-day values after the fix.',
         lesson:
           'A rule tied to the observed symptom, identical values, held up better than one that depended on a reference price the provider did not keep consistent.',
         diagram: [
