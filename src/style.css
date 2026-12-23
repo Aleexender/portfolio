@@ -75,6 +75,9 @@ dl .row + .row { margin-top: 9px; }
 .job h3 svg { width: 19px; height: 19px; margin-left: 4px; vertical-align: -.06em; color: var(--blue); }
 .role { font-weight: 540; margin-top: 3px; }
 .summary { margin: 10px 0; }
+@media screen {
+  .role + .bullets { margin-block: 10px 12px; }
+}
 .bullets { list-style: disc; padding-left: 1.18em; }
 .bullets li { padding-left: 3px; }
 .bullets li + li { margin-top: 6px; }
@@ -241,7 +244,6 @@ aside span,.challenge h3 span { flex: none; font-variant-numeric: tabular-nums; 
   html:lang(en) {
     #experience .job + .job, #source { break-before: page; border: none; padding-top: 0; }
     #experience .row, #projects .row { grid-template-columns: 95pt 1fr; }
-    #experience .summary, #experience .stack { display: none; }
     #experience .bullets { font-size: 9pt; line-height: 1.32; }
     #experience .bullets li + li { margin-top: 1.5pt; }
     .pull p { margin: 2pt 0; }

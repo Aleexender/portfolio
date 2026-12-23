@@ -9,9 +9,9 @@ const {entry,lang} = Astro.props
   <div>
     <h3><a href={entry.url}>{entry.name} <Icon name="arrow"/></a></h3>
     <p class="role">{entry.role}</p>
-    <p class="summary">{entry.summary}</p>
+    {lang === 'ko' && <p class="summary">{entry.summary}</p>}
     <ul class="bullets">{entry.highlights.map(point => <li>{point}</li>)}</ul>
-    <p class="stack">{entry.stack}</p>
+    {lang === 'ko' && <p class="stack">{entry.stack}</p>}
     <div class="flex gap-6 actions">
       <a class="primary" href={entry.url}>{copy[lang].more} <Icon name="arrow"/></a>
       {entry.repo && <a href={'https://github.com/'+entry.repo}>GitHub <Icon name="external"/></a>}
