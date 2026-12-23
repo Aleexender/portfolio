@@ -15,11 +15,13 @@ export default [
     overview:
       'Percent Hotel lets guests who hold a non-cancellable hotel booking list it for resale, and lets other users buy it at a discount. It was built by a team of 15 (5 PM, 1 UX/UI, 5 frontend, 4 backend) in the Yanolja backend bootcamp and placed second overall in the final project competition. I led the backend team and owned product search, the home page listings, and the purchase and sale history APIs. After the bootcamp I kept developing and maintaining the service through June 2024 and added wishlists in that period.',
     highlights: [
-      'Led the four-person backend team on a 15-person hotel booking resale project that placed second overall at Yanolja’s bootcamp.',
-      'Built purchase and sale history APIs, including the sale detail view.',
-      'Built the home page API that shows resale listings by city and for the coming weekend.',
-      'Calculated wishlist discounts in MySQL at read time based on the hours left before check-in. API tests checked the response, not the SQL calculation.',
-      'Fixed duplicate rows caused by one-to-many image joins in MySQL queries.',
+      'Led the backend team of four on a 15-person booking resale project that placed second overall at Yanolja’s bootcamp.',
+      'Continued developing and maintaining the platform through June 2024, adding wishlists and ratings and fixing search bugs.',
+      'Let users review purchases and sales through history and detail APIs built with Spring Data JPA and JPQL projections.',
+      'Improved listing discoverability by grouping offers by city and highlighting weekend discounts in the homepage API.',
+      'Ensured accurate wishlist pricing by calculating scheduled discounts in MySQL at query time based on time left before check-in.',
+      'Improved aggregation accuracy by grouping MySQL image joins by product or payment ID to avoid duplicate counts.',
+      'Uncovered a gap in discount calculation test coverage: passing H2 tests could not verify MySQL date functions.',
     ],
     contributions: [
       'Kept developing the service through June 2024: wishlists, hotel ratings, and search fixes.',
@@ -103,11 +105,12 @@ export default [
     overview:
       'Ploutos shows current prices, key indicators, and price charts for KRX, NASDAQ, and NYSE stocks on a stock detail screen. Prices come from the Korea Investment & Securities (KIS) Open API. I built the stock data backend: daily price storage in MySQL, the Redis quote cache, and the chart API. I also set up Claude Code PR reviews in GitHub Actions.',
     highlights: [
-      'Synced confirmed daily prices from the KIS API into MySQL, fetching only the missing range.',
-      'Reduced repeat KIS calls by caching quotes in Redis for 30 seconds and refreshing recently viewed stocks every 10 seconds.',
-      'Built day, week, month, quarter, and year candles on demand from stored daily prices.',
-      'Fixed double-counted monthly volume by skipping duplicate premarket candles and added regression tests.',
-      'Ran Claude Code reviews in GitHub Actions to flag missing tests and unmet spec acceptance criteria.',
+      'Ensured access to up-to-date historical stock prices by filling gaps in MySQL price histories with KIS API data.',
+      'Reduced KIS API calls by caching quotes in Redis for 30 seconds and refreshing recently viewed stocks every 10 seconds.',
+      'Eliminated redundant external API calls by aggregating daily OHLCV data stored in MySQL into five chart intervals on demand.',
+      'Prevented duplicate candles and inflated monthly volume by comparing live OHLCV data with the prior trading day.',
+      'Improved chart data reliability with premarket regression tests and verified one daily bar per stock across 36 stocks.',
+      'Streamlined code reviews by integrating Claude Code into GitHub Actions to flag missing tests and unmet module requirements.',
     ],
     contributions: [
       'Wrote module specs (docs/SPEC-*.md) that define inputs, rules, and acceptance criteria before implementation.',

@@ -236,8 +236,16 @@ aside span,.challenge h3 span { flex: none; font-variant-numeric: tabular-nums; 
   .row { grid-template-columns: 120pt 1fr; gap: 9pt; break-inside: avoid; }
   dl .row + .row,.bullets li + li { margin-top: 2pt; }
   .job + .job,.repository + .repository,.pull + .pull,#activities .row + .row { margin-top: 6pt; padding-top: 3pt; }
-  #projects { break-before: page; padding-top: 0; border: none; }
-  .pull p,#projects .summary,#projects .bullets li:nth-child(n+4),#projects .stack { display: none; }
+  html:lang(ko) #projects { break-before: page; padding-top: 0; border: none; }
+  html:lang(ko) .pull p,#projects .summary,html:lang(ko) #projects .bullets li:nth-child(n+4),#projects .stack { display: none; }
+  html:lang(en) {
+    #experience .job + .job, #source { break-before: page; border: none; padding-top: 0; }
+    #experience .row, #projects .row { grid-template-columns: 95pt 1fr; }
+    #experience .summary, #experience .stack { display: none; }
+    #experience .bullets { font-size: 9pt; line-height: 1.32; }
+    #experience .bullets li + li { margin-top: 1.5pt; }
+    .pull p { margin: 2pt 0; }
+  }
   #projects .job + .job { padding-top: 0; border: none; }
   #projects .row,#source .row,#about .row,#activities .row { grid-template-columns: 105pt 1fr; }
   #projects .bullets { margin-top: 3pt; }

@@ -12,6 +12,9 @@ try {
       const response = await page.goto('http://127.0.0.1:' + server.port + '/portfolio/' + lang + '/')
       if (!response.ok() || await page.locator('html').getAttribute('lang') !== lang) throw Error('Missing resume: ' + lang)
       await page.evaluate(async () => {
+        if (document.documentElement.lang === 'en') {
+          document.querySelector('#qualifications').before(document.querySelector('#skills'))
+        }
         const canonical = document.querySelector('link[rel=canonical]').href
         for (const link of document.querySelectorAll('a[href^="/"]')) {
           link.href = new URL(link.getAttribute('href'), canonical).href
