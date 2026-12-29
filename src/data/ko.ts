@@ -2,6 +2,7 @@ import type en from './en'
 
 export default {
   name: '김정훈', other: 'Jung Hun Kim', city: '서울, 대한민국',
+  jobTitle: 'Backend Engineer',
   intro: '약 10개월간 Java와 Kotlin으로 Spring Boot 기반 서비스를 개발했습니다. 코텍에서는 연구자 이름 검색 쿼리의 평균 실행 시간을 64% 줄이고, 사용자가 검색 결과를 기다리는 동안 다른 작업을 할 수 있도록 AI 검색을 비동기로 전환했습니다. JUnit의 버그를 수정하고 Project Reactor의 코드를 리팩터링했습니다.',
   skills: '기술 스택', groups: ['프로그래밍 언어', '프레임워크', '데이터베이스 및 메시징', '클라우드 및 인프라', '테스트 및 배포'],
   nav: { experience: '경력', projects: '프로젝트', source: '오픈소스', about: '학력 및 활동' },

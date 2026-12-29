@@ -1,11 +1,12 @@
 export default {
   name: 'Jung Hun Kim', other: 'Alex Kim', city: 'Seoul, South Korea',
+  jobTitle: 'Product Engineer',
   intro: 'I’ve spent about ten months building Java and Kotlin services with Spring Boot. At Kotech, I cut average researcher name-search query time by 64% and moved AI searches off the request path so users could keep working. I’ve also contributed fixes to JUnit and refactored code in Project Reactor.',
   skills: 'Technical Skills', groups: ['Programming Languages', 'Frameworks', 'Databases & Messaging', 'Cloud & Infrastructure', 'Testing & Delivery'],
   nav: { experience: 'Experience', projects: 'Projects', source: 'Open Source', about: 'About' },
   experience: 'Professional Experience', projects: 'Personal Projects', source: 'Open Source Contributions',
   reviews: [
-    'Restored null argument injection in JUnit Jupiter by fixing a regression in @ParameterizedClass lifecycle methods.',
+    'Restored null argument injection in JUnit Jupiter by fixing a regression in setup and teardown methods for parameterized test classes.',
     'Preserved whitespace-only CSV fields when trimming was disabled by distinguishing them from empty fields.',
     'Simplified Mono.wrap() and Mono.fromDirect() by replacing nested conditionals with direct return expressions.',
     'Simplified subscription error handling by removing a redundant return after reporting the error.'

@@ -44,12 +44,12 @@ export const repos = [
   ] },
 ]
 
-type Facts = { name: string; role: string; dates: string[]; stack: string; repo?: string }
+type Facts = { name: string; role: (lang: Lang) => string; dates: string[]; stack: string; repo?: string }
 const facts: Record<string, Facts> = {
-  kotech: { name: 'Kotech', role: 'Backend Engineer', dates: ['2025-09','2026-03'], stack: 'Java · Kotlin · Spring Boot · MySQL · jOOQ · JPA · Redis · RabbitMQ · AWS' },
-  'the-swing': { name: 'THE SWING', role: 'Backend Engineer Intern', dates: ['2024-10','2024-12'], stack: 'Kotlin · Spring Boot · QueryDSL · Slack API · GitHub Actions · AWS ECS' },
-  'percent-hotel': { name: 'Percent Hotel', role: 'Backend Team Lead', dates: ['2023-12','2024-06'], stack: 'Java · Spring Boot · JPA · QueryDSL · MySQL · H2', repo: 'SCBJ-7/SCBJ-BE' },
-  ploutos: { name: 'Ploutos', role: 'Backend Developer', dates: ['2026-08','2026-10'], stack: 'Java · Spring Boot · MySQL · Redis · KIS API · GitHub Actions', repo: 'SWPY6/be' },
+  kotech: { name: 'Kotech', role: lang => copy[lang].jobTitle, dates: ['2025-09','2026-03'], stack: 'Java · Kotlin · Spring Boot · MySQL · jOOQ · JPA · Redis · RabbitMQ · AWS' },
+  'the-swing': { name: 'THE SWING', role: lang => copy[lang].jobTitle + ' Intern', dates: ['2024-10','2024-12'], stack: 'Kotlin · Spring Boot · QueryDSL · Slack API · GitHub Actions · AWS ECS' },
+  'percent-hotel': { name: 'Percent Hotel', role: () => 'Backend Team Lead', dates: ['2023-12','2024-06'], stack: 'Java · Spring Boot · JPA · QueryDSL · MySQL · H2', repo: 'SCBJ-7/SCBJ-BE' },
+  ploutos: { name: 'Ploutos', role: () => 'Backend Developer', dates: ['2026-08','2026-10'], stack: 'Java · Spring Boot · MySQL · Redis · KIS API · GitHub Actions', repo: 'SWPY6/be' },
 }
 const stories = { en: [...workEN, ...projectsEN], ko: [...workKO, ...projectsKO] }
 export function entries(lang: Lang) {
@@ -57,7 +57,7 @@ export function entries(lang: Lang) {
     const info = facts[story.slug]
     const section = info.repo ? 'projects' as const : 'experience' as const
     const path = section + '/' + story.slug + '/'
-    return { ...story, ...info, section, path, url: home(lang) + path, period: period(lang, info.dates) }
+    return { ...story, ...info, role: info.role(lang), section, path, url: home(lang) + path, period: period(lang, info.dates) }
   })
 }
 export type Entry = ReturnType<typeof entries>[number]

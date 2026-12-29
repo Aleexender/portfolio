@@ -17,11 +17,11 @@ export default [
     highlights: [
       'Led the backend team of four on a 15-person booking resale project that placed second overall at Yanolja’s bootcamp.',
       'Continued developing and maintaining the platform through June 2024, adding wishlists and ratings and fixing search bugs.',
-      'Let users review purchases and sales through history and detail APIs built with Spring Data JPA and JPQL projections.',
-      'Improved listing discoverability by grouping offers by city and highlighting weekend discounts in the homepage API.',
-      'Ensured accurate wishlist pricing by calculating scheduled discounts in MySQL at query time based on time left before check-in.',
-      'Improved aggregation accuracy by grouping MySQL image joins by product or payment ID to avoid duplicate counts.',
-      'Uncovered a gap in discount calculation test coverage: passing H2 tests could not verify MySQL date functions.',
+      'Let users review purchases and sales by adding transaction histories and detail views.',
+      'Improved listing discoverability by grouping offers by city and highlighting weekend discounts on the homepage.',
+      'Ensured accurate wishlist pricing by recalculating discounts based on time left before check-in whenever users opened their wishlists.',
+      'Improved aggregation accuracy by preventing multiple images from inflating counts for the same listing or payment.',
+      'Uncovered a gap in discount calculation test coverage: tests could pass without verifying database-specific date calculations.',
     ],
     contributions: [
       'Kept developing the service through June 2024: wishlists, hotel ratings, and search fixes.',
@@ -105,12 +105,12 @@ export default [
     overview:
       'Ploutos shows current prices, key indicators, and price charts for KRX, NASDAQ, and NYSE stocks on a stock detail screen. Prices come from the Korea Investment & Securities (KIS) Open API. I built the stock data backend: daily price storage in MySQL, the Redis quote cache, and the chart API. I also set up Claude Code PR reviews in GitHub Actions.',
     highlights: [
-      'Ensured access to up-to-date historical stock prices by filling gaps in MySQL price histories with KIS API data.',
-      'Reduced KIS API calls by caching quotes in Redis for 30 seconds and refreshing recently viewed stocks every 10 seconds.',
-      'Eliminated redundant external API calls by aggregating daily OHLCV data stored in MySQL into five chart intervals on demand.',
-      'Prevented duplicate candles and inflated monthly volume by comparing live OHLCV data with the prior trading day.',
+      'Ensured access to up-to-date historical stock prices by retrieving missing records from the market data provider.',
+      'Reduced KIS API calls by caching quotes for 30 seconds and refreshing recently viewed stocks every 10 seconds.',
+      'Eliminated redundant external API calls by generating charts for five time intervals from stored daily prices and volumes.',
+      'Prevented duplicate candles and inflated monthly volume by comparing live market data with the previous trading day’s records.',
       'Improved chart data reliability with premarket regression tests and verified one daily bar per stock across 36 stocks.',
-      'Streamlined code reviews by integrating Claude Code into GitHub Actions to flag missing tests and unmet module requirements.',
+      'Streamlined code reviews by adding automated AI checks for missing tests and unmet module requirements in pull requests.',
     ],
     contributions: [
       'Wrote module specs (docs/SPEC-*.md) that define inputs, rules, and acceptance criteria before implementation.',

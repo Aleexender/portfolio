@@ -7,9 +7,9 @@ const {lang,entry} = Astro.props
 const t = copy[lang]
 const route = (code: Lang) => home(code) + (entry?.path ?? '')
 const absolute = (code: Lang) => new URL(route(code), Astro.site)
-const title = [entry?.name, t.name, lang === 'en' ? 'Backend Engineer' : '백엔드 개발자'].filter(Boolean).join(' · ')
+const title = [entry?.name, t.name, lang === 'en' ? t.jobTitle : '백엔드 개발자'].filter(Boolean).join(' · ')
 const description = entry?.summary ?? t.intro
-const schema = { '@context':'https://schema.org', '@type':'Person', name:t.name, alternateName:t.other, jobTitle:'Backend Engineer', url: new URL(home(lang), Astro.site) }
+const schema = { '@context':'https://schema.org', '@type':'Person', name:t.name, alternateName:t.other, jobTitle:t.jobTitle, url: new URL(home(lang), Astro.site) }
 ---
 <!doctype html>
 <html lang={lang} id="top">
@@ -54,6 +54,6 @@ const schema = { '@context':'https://schema.org', '@type':'Person', name:t.name,
       </div>
     </header>
     <main id="main" class="shell"><slot /></main>
-    <footer class="shell flex justify-between items-center"><span>Jung Hun Kim · Backend Engineer</span><a href="#top">{t.top} ↑</a></footer>
+    <footer class="shell flex justify-between items-center"><span>Jung Hun Kim · {t.jobTitle}</span><a href="#top">{t.top} ↑</a></footer>
   </body>
 </html>

@@ -15,7 +15,7 @@ const sections = ['experience','projects'] as const
   <div class="profile">
     <div class="identity">
       <h1>{t.name}<span>{t.other}</span></h1>
-      <div class="byline flex flex-wrap items-center"><strong>Backend Engineer</strong><span><Icon name="pin"/>{t.city}</span></div>
+      <div class="byline flex flex-wrap items-center"><strong>{t.jobTitle}</strong><span><Icon name="pin"/>{t.city}</span></div>
     </div>
     <img class="portrait" src={base + '/assets/portrait.jpg'} alt={t.name} width="354" height="472" fetchpriority="high" />
     <p>{t.intro}</p>
